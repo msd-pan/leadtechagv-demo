@@ -1,251 +1,122 @@
+[日本語](README_JP.md)
 
-[日本語版はこちら](README_JP.md)
+# Automated forklift monitoring and dispatch
 
-# AGF Smart Warehouse UI System
+**JiXiao Pan · Systems Engineer · February 2024 – February 2026 · Japan**
 
-A **production-grade warehouse management UI** for controlling and monitoring **Automated Guided Forklifts (AGF)** integrated with **Warehouse Control Systems (WCS)**. Built with **Nuxt 3 + Vue 3 + TypeScript** as a full-stack application, deployed across **5 logistics/manufacturing sites in Japan**.
+I built web interfaces that warehouse and factory operators use to track automated guided forklifts (AGFs), request pallet moves and investigate alarms. Operators use the same map to follow a forklift and to assign its next task by tapping a pickup rack and a destination.
 
-> This repository showcases the project overview and demo recordings. Source code is proprietary.
+I was the **primary UI developer for nine rollouts** in Japan, including exhibitions and a factory expansion. I implemented the custom screens independently for seven rollouts. On the other two, teammates built some of the screens.
 
----
+[Watch the Nagoya exhibition videos](https://drive.google.com/drive/folders/1z3hYT1WOGR3dod28_ZAEfKAQq8dA0Wcb?usp=drive_link) · [My role](#my-role) · [Architecture](#architecture) · [Nine rollouts](#nine-rollouts)
 
-## Developed by
+## Screen recordings
 
-**Pan Jixiao**
-Frontend Engineer | Vue.js / Nuxt.js / TypeScript
-Email: carlos4sigoto@gmail.com
-Location: Tokyo, Japan
+The 2024 Nagoya exhibition was the first time I saw my work on a trade show floor. I filmed the demonstration there.
 
----
+These 12 recordings cover several versions of the interface, including demos and proofs of concept. I recorded the six clips marked **[Replay]** after the project using the original UI in a local test environment with sample data. Select a GIF to view it at full size.
 
-## Project Scale
+| Forklift routes and live positions [Replay] | Warehouse map and inventory [Replay] |
+| --- | --- |
+| [![Choosing destinations for three conveyors, previewing the routes and watching the forklifts move](https://i.imgur.com/j2oCuv1.gif)](https://i.imgur.com/j2oCuv1.gif) | [![Zooming and panning across the full rack map of one floor](https://i.imgur.com/rhoTXEz.gif)](https://i.imgur.com/rhoTXEz.gif) |
+| The operator picks a destination for each of three conveyors and previews the routes. After submission, the monitoring screen updates vehicle positions and headings every second. | After selecting pickup locations, the operator opens the inventory map at about 0:29 and pans and zooms. Colors distinguish empty positions from single and double stacks. |
 
-| Metric | Value |
-|--------|-------|
-| Production Sites | 5 facilities across Japan |
-| Total Commits | 190+ |
-| Components & Pages | 500+ Vue components, composables, and pages |
-| Development Period | 8+ months of active development |
-| Deployment Targets | On-site tablets (iPad / Android) |
+| Tracking a pallet move | Updating multiple rack positions [Replay] |
+| --- | --- |
+| [![Forklift position changing on the warehouse map as a load moves](https://i.imgur.com/FLwaAYX.gif)](https://i.imgur.com/FLwaAYX.gif) | [![Dragging across several rack positions to block them, then releasing them in a batch](https://i.imgur.com/nvFuj2t.gif)](https://i.imgur.com/nvFuj2t.gif) |
+| The vehicle moves across the map. The pickup point, destination and estimated completion time stay in view. | Operators drag across rack positions to select them, then block or release them all in one submission. This saves them from updating each position separately. |
 
-Each site required **custom UI adaptations** — different warehouse layouts, floor structures, task workflows, and AGF fleet configurations — while maintaining a shared architectural foundation.
+| Switching floors [Replay] | Automatic and manual transport [Replay] |
+| --- | --- |
+| [![Switching between floors while keeping both sets of tasks in view](https://i.imgur.com/EAOK4MD.gif)](https://i.imgur.com/EAOK4MD.gif) | [![Stopping automatic transport and sending a manual transfer from the manufacturing screen](https://i.imgur.com/0Y9WxAb.gif)](https://i.imgur.com/0Y9WxAb.gif) |
+| Tasks on both floors stay visible when the operator switches floors. The control shows Pause or Resume depending on the selected floor’s status. | Stopping automatic transport lets the operator choose a pickup point and destination manually. The same screen can pause an individual forklift. |
 
----
+| Creating an outbound task | Choosing a pickup and destination |
+| --- | --- |
+| [![Outbound task options, a rack diagram and a task acceptance message](https://i.imgur.com/uEWU6G1.gif)](https://i.imgur.com/uEWU6G1.gif) | [![Selecting a load and its destination on a tablet map](https://i.imgur.com/8CamRkB.gif)](https://i.imgur.com/8CamRkB.gif) |
+| The operator chooses an outbound mode, checks the marked locations and gets confirmation when the system accepts the task. | Prompts guide the operator through the two selections. The summary shows both locations for a final check. |
 
-## Tech Stack
+| Error and troubleshooting steps | Reviewing past alarms |
+| --- | --- |
+| [![Red task error dialog opening the corresponding troubleshooting entry](https://i.imgur.com/jtdaWcI.gif)](https://i.imgur.com/jtdaWcI.gif) | [![Opening the dated alarm history from the home screen](https://i.imgur.com/KJGLgdv.gif)](https://i.imgur.com/KJGLgdv.gif) |
+| The red dialog identifies the forklift and error. Tapping through highlights the relevant entry in the troubleshooting table. | Operators can look up a past alarm by date and check its timestamp, error code and vehicle ID. |
 
-### Frontend
-| Technology | Purpose |
-|------------|---------|
-| **Nuxt 3** | Full-stack Vue framework (SPA mode) |
-| **Vue 3 Composition API** | Reactive UI with composable pattern |
-| **TypeScript** | Type-safe development across full stack |
-| **Pinia** | State management with localStorage persistence |
-| **Konva.js** | 2D canvas engine for warehouse map visualization |
-| **SCSS** | Component styling with shared theme variables |
-| **VueUse** | Composition API utilities |
+| Equipment fault notification | Operating hours and charge counts [Replay] |
+| --- | --- |
+| [![Orange fault notification and highlighted diagnostic entry](https://i.imgur.com/fe5MPv0.gif)](https://i.imgur.com/fe5MPv0.gif) | [![Switching the maintenance view between all forklifts and each floor](https://i.imgur.com/5r2Xti7.gif)](https://i.imgur.com/5r2Xti7.gif) |
+| The orange dialog gives the operator a fault code and prompts them to contact support. The detail view highlights the matching entry. | Operators can check daily, monthly and lifetime totals for the whole fleet or a single floor. |
 
-### Backend (Nuxt Server / Nitro)
-| Technology | Purpose |
-|------------|---------|
-| **Nitro Server** | File-based API routing, WCS proxy layer |
-| **MySQL2** | Error history persistence, configuration storage |
-| **Axios** | HTTP client for WCS/RCS system integration |
-| **Custom Logger** | Tiered logging (DEBUG/INFO/WARN/ERROR) with file rotation |
+## My role
 
----
+For the first exhibition, I adapted an existing Nuxt application. For later rollouts, I built new screens and task flows around each site's layout and operating procedures, reusing components where they fit. I also implemented Node.js APIs for equipment status and task submission.
 
-## Core Features
+I walked through procedures with customers, tested the web app with equipment on site and deployed it at customer facilities. On an iPad, an alarm could go off without the screen switching to the error details. I fixed that navigation bug.
 
-### 1. Real-Time AGF Fleet Monitoring
-- Live AGF position, battery level, operating mode, and error status
-- Per-floor AGF tracking for multi-story warehouses
-- Start/stop, pause/resume controls with confirmation dialogs
+### What changed for operators
 
-### 2. Warehouse Visualization (Konva.js Canvas)
-- **Interactive 2D warehouse maps** rendered on HTML5 Canvas
-- Coordinate-based rack positioning matching real warehouse layouts
-- Multi-layer storage visualization (up to 3 levels per rack position)
-- Color-coded status display (empty / loaded / reserved / disabled)
-- Touch-optimized: tap selection, drag multi-select, pinch zoom
+Factory operators told me the interface was easy to use. Two changes in particular cut down on repetitive work.
 
-### 3. Task Management System
-- **Multi-step task wizard**: AGF selection → Source → Destination → Confirm → Submit
-- Task types: horizontal transport, conveyor operations, column assignments, free transfer, manual control
-- Real-time task status tracking (pending / in-progress / completed)
-- Batch task cancellation with multi-select support
-- Appointment conflict prevention and validation
+- **Updating rack availability.** I added drag selection so operators could block or release multiple positions with one submission instead of repeating the operation for each rack.
+- **Choosing a destination.** Once the operator selected a pickup rack, I grayed it out and disabled it on the destination map. Operators could see which location was unavailable before submitting a task, avoiding a correction later.
 
-### 4. Error Monitoring & Alerting
-- **Background error polling** via client-side plugin (configurable interval)
-- Multi-level error classification (Level 1-4) with fix instructions
-- Error history persistence in MySQL with 30-day retention
-- Popup-based error workflow: Alert → Fix Instructions → Details → History
-- Server-side email notifications for critical errors (Level 1-2)
+## Architecture
 
-### 5. State Persistence & Recovery
-- Pinia stores with automatic localStorage persistence
-- Global middleware for state restoration on page navigation
-- Survives page refresh and browser restart during active workflows
+The diagram shows one of the later versions. The browser handled map interaction and task state. Nuxt server routes queried the warehouse control system (WCS) for equipment status and sent it transport requests. The WCS coordinated the vehicles.
 
-### 6. Structured Server Logging
-- Separate log channels: error.log, wcs.log
-- Automatic date-based rotation with 5MB file size limit
-- WCS request/response logging with duration tracking
-- Frequency-based deduplication for high-frequency polling endpoints
-
----
-
-## Architecture Highlights
-
-```
-┌─────────────────────────────────────────────────┐
-│                   Client (SPA)                  │
-│                                                 │
-│  Pages ──► Composables ──► Pinia Stores         │
-│              │                   │              │
-│         Konva Canvas      localStorage          │
-│              │              persistence         │
-│         API Layer                                │
-└──────────────┬──────────────────────────────────┘
-               │ HTTP
-┌──────────────▼──────────────────────────────────┐
-│              Nuxt Server (Nitro)                │
-│                                                 │
-│  API Routes ──► Handlers ──► WCS System         │
-│                    │                            │
-│               MySQL DB ◄── Logger               │
-└─────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    UI["Vue pages and Konva maps"] <--> State["Composables and Pinia stores"]
+    UI <-->|"Status queries and task requests"| API["Nuxt server routes (Nitro)"]
+    API <-->|"HTTP"| WCS["Warehouse control system"]
+    API --> DB[("MySQL alarm history")]
+    API --> Logs["Request and error logs"]
 ```
 
-**Key Design Patterns:**
-- **Composable Pattern**: Business logic separated into reusable composition functions, organized by domain (task/, error/, shared/)
-- **Plugin-based Monitoring**: Error checker runs as a Nuxt client plugin, decoupled from page lifecycle
-- **Server-side Proxy**: All WCS communication goes through Nuxt Server, enabling centralized logging and error handling
-- **File-based API Routing**: Nuxt convention for scalable endpoint management
+| Area | Technologies | How I used them |
+| --- | --- | --- |
+| Tablet interface | Nuxt 3, Vue 3, TypeScript, SCSS | Built task screens, confirmation dialogs and controls for touch input. |
+| Map rendering | Konva.js, HTML Canvas | Drew rack levels, storage zones and vehicle positions. Supported taps and drag selection. |
+| Task state | Pinia, localStorage, Nuxt middleware | Kept selections between steps and cleared them when the operator returned to the home screen. |
+| Integration | Node.js, Nitro, Axios | Queried equipment status, submitted transport tasks and logged response times and failures in rotating log files. |
+| Alarm history and tests | MySQL, mysql2, Jest | Stored alarm records and tested alert display conditions and message expiry. |
+
+## Engineering decisions
+
+### Sharing one map renderer across two floors
+
+When a factory added a second floor, the new zones used different scales and offsets. Adding a floor check to every drawing function would have made each layout change harder to review. I kept the selected floor in Pinia and moved the scale and offset for each zone into TypeScript configuration. Both floors then used the same coordinate conversion and drawing code.
+
+### Investigating an alarm after the popup closes
+
+A Nuxt client plugin checked for alarms independently of the page the operator had open. The popup showed the immediate problem, while the MySQL history let operators investigate it later. I corrected a detail view that showed the wrong vehicle ID and occurrence time, and added Jest tests for when to display an alert and when a message expires.
+
+### Separating equipment requests from database updates
+
+In the early application I inherited, a single request could write to the application database and the WCS database through two separate connections. If the second write failed, the first could already be committed. Some later versions called the WCS over HTTP instead. That made it clearer which system owned each operation, but a local database rollback still could not undo an accepted transport request.
+
+## Nine rollouts
+
+Rows 4 and 8 cover two phases at the same factory. On the two rollouts marked *shared*, teammates implemented some of the screens.
+
+| Rollout | What changed in the UI |
+| --- | --- |
+| 1. Nagoya exhibition | Adapted the existing application for a live demo with a warehouse map, rack views and task registration. |
+| 2. Tokyo exhibition | Combined a top-down map, a side view of the racks and an animated forklift route. |
+| 3. Air cargo warehouse *(shared)* | Displayed up to five forklifts, supported automatic and manual workflows, and showed operating time and charge cycles. |
+| 4. Factory, phase 1 *(shared)* | Handled multiple storage zones, single- and double-stacked pallets, and rack status changes. |
+| 5. Manufacturing plant | Supported automatic and manual operation with two forklifts, empty pallet handling, conveyor transfers and batch rack updates. |
+| 6. Interop demo | Adapted the iPad interface for indoor and outdoor modes, camera views and a short pickup-to-destination flow. |
+| 7. Distribution warehouse | Added a route map, column assignments, conveyor operations and manual transfers. |
+| 8. Factory, phase 2 | Extended the phase 1 interface to two floors with separate vehicle lists and map settings for each floor, plus a choice of stacking arrangements. |
+| 9. Printing plant | Distinguished equipment zones from storage areas and supported pallet transfers between them. |
+
+## Technical articles
+
+I explored two of these design decisions in articles for Zenn (in Japanese).
+
+- [Sharing map rendering across two floors](https://zenn.dev/jixiaopan/articles/multi-floor-warehouse-canvas) covers the division between floor state, layout settings and drawing logic.
+- [What happens when the second database write fails?](https://zenn.dev/jixiaopan/articles/dual-db-sync-pattern) examines an inherited implementation and distinguishes it from the changes I would make today.
 
 ---
 
-## Site Deployment Overview
-
-The system was adapted and deployed to 5 distinct production environments:
-
-| Site | Industry | Characteristics |
-|------|----------|----------------|
-| Site A | Major printing manufacturer | Equipment zones + storage zones, multi-area management |
-| Site B | Consumer goods factory | Manufacturing mode, dual-AGF operations, most feature-rich (76 commits) |
-| Site C | Logistics warehouse | Dual-floor architecture (1F/2F), coordinate-based visualization |
-| Site D | Manufacturing facility | Column-based assignments, route map, conveyor management (HC lines) |
-| Site E | Industrial facility | Indoor/outdoor modes, iPad-first design, camera feed integration |
-
-**Each deployment required:**
-- Custom Konva canvas configurations (scale, offset, coordinate mapping)
-- Site-specific task workflows and validation rules
-- Unique area/rack naming conventions and navigation flows
-- Tailored AGF fleet management (1-3 AGFs per site)
-
----
-
-## Sample Screens
-
-Real UI interactions from production environments:
-
-### AGF Monitoring Dashboard
-
-![AGF Monitor](https://i.imgur.com/FLwaAYX.gif)
-
-Real-time fleet overview showing AGF position, battery level, current task, and operating status. Data is polled from the WCS system and rendered with reactive Vue components, enabling operators to monitor the entire warehouse at a glance.
-
-### Task Creation — Konva Canvas Rack Selection
-
-![Task Creation A](https://i.imgur.com/uEWU6G1.gif)
-
-Interactive warehouse map built with **Konva.js** on HTML5 Canvas. Operators tap rack positions to select source/destination. Each cell is color-coded by status (empty / loaded / reserved) and supports multi-layer selection for stacked storage.
-
-### Task Creation — Multi-Step Wizard Flow
-
-![Task Creation B](https://i.imgur.com/8CamRkB.gif)
-
-Full task submission workflow: select AGF → choose source → choose destination → confirm → submit to WCS. State is persisted in **Pinia** with localStorage backup, so the workflow survives page refreshes and browser restarts.
-
-### Error History View
-
-![Error History](https://i.imgur.com/KJGLgdv.gif)
-
-Error records stored in **MySQL** with 30-day retention. Each entry includes AGF ID, error code (decimal + hex), timestamp, severity level, and affected component. Operators can drill down to see fix instructions and past occurrences.
-
-### Error Popup — Real-Time Alert System
-
-![Error Popup](https://i.imgur.com/jtdaWcI.gif)
-
-Background **error polling plugin** detects AGF errors at configurable intervals. When triggered, a popup workflow guides the operator: Alert → Fix Instructions → Error Details → History. Critical errors (Level 1-2) also trigger server-side email notifications.
-
-### Defect Notification Popup
-
-![Defect Popup](https://i.imgur.com/fe5MPv0.gif)
-
-Multi-level error classification (Level 1-4) with context-aware display. The popup system queues multiple errors without stacking modals, ensuring operators can address issues one at a time without losing information.
-
-### Multi-Floor AGF Management (1F/2F Switch)
-
-![Multi-Floor Management]()
-
-Dual-floor warehouse architecture with independent AGF fleet management per floor. Operators switch between 1F and 2F with a single tap — each floor maintains its own AGF status, active tasks, and rack states. Floor-specific district IDs route API calls to the correct WCS endpoints.
-
-### Warehouse Map Overview — Konva Canvas Full Layout
-
-![Warehouse Map Overview]()
-
-Full warehouse visualization rendered on **Konva.js Canvas** using coordinate-based positioning that mirrors the actual facility layout. Each storage area (A/B/C/D zones) has custom scale and offset configurations. The entire map is touch-navigable with zoom and pan support.
-
-### Batch Status Update — Drag Multi-Select
-
-![Batch Status Update]()
-
-Drag-to-select multiple rack positions at once, then batch-update their status (empty / loaded / reserved) in a single operation. Supports multi-layer awareness — operators can target specific levels within stacked storage. Cycle-toggle mode enables rapid status switching.
-
-### Manufacturing Mode (Auto/Manual)
-
-![Manufacturing Mode]()
-
-Dedicated manufacturing floor interface with auto/manual transport mode toggle. Displays dedicated AGF status (operating mode, battery level) and provides direct AGF start/stop controls. Integrates with conveyor belt systems for automated material flow.
-
-### AGF Route Map — Real-Time Visualization
-
-![AGF Route Map]()
-
-Live AGF position tracking overlaid on the warehouse floor map. AGF icons move in real-time as the vehicle navigates between locations, with rotation logic reflecting actual heading. Built with Konva rendering and periodic WCS position polling.
-
-### Maintenance Dashboard
-
-![Maintenance Dashboard]()
-
-Comprehensive AGF operation statistics: cumulative runtime, monthly/daily charge counts, and operation history. Data fetched from WCS and displayed in structured tables, enabling facility managers to track fleet health and plan maintenance schedules.
-
----
-
-## Achievements
-
-- Reduced AGF task reassignment errors by **40%** through validation and conflict prevention
-- Enhanced UI modularization, decreasing development effort for new site deployments by **30%**
-- Achieved cross-device compatibility (iPad/Android), reducing QA effort by **20%**
-- Successfully deployed and operated at **5 production sites** across Japan
-- Featured at **Nagoya Industry Exhibition 2024**
-
----
-
-## Exhibition Video Materials
-
-Demonstration videos from the Nagoya Industry Exhibition (2024):
-
-[Click here to access (Google Drive)](https://drive.google.com/drive/folders/1z3hYT1WOGR3dod28_ZAEfKAQq8dA0Wcb?usp=drive_link)
-
----
-
-## License
-
-This project is for portfolio demonstration purposes only. Source code is proprietary.
-
----
-
-> Developed by **Pan Jixiao** — building intelligent warehouse interfaces that bridge real-world logistics with modern web technology.
+The application source code is proprietary. This repository contains project documentation and links to recordings.
